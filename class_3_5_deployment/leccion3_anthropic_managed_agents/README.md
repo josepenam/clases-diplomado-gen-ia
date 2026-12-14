@@ -1,83 +1,92 @@
 # anthropic-managed-agents
 
-A minimal example of **building an agent on Claude Managed Agents** — Anthropic's hosted
-agent platform — instead of serving it yourself.
+Un ejemplo mínimo de cómo **construir un agente en Claude Managed Agents**, la plataforma de
+agentes hospedados de Anthropic, en vez de servirlo uno mismo.
 
-In lección 2 we owned the whole stack: FastAPI, Docker, fly.io. Here the platform hosts the
-three pieces of an agent for us, fully decoupled:
+En la lección 2 el stack completo era nuestro: FastAPI, Docker, fly.io. Acá la plataforma
+hospeda las tres piezas del agente, desacopladas:
 
-- **The session** — a durable, append-only event log server-side. The only permanent piece;
-  it outlives your process, your laptop, and the context window.
-- **The brain** — Claude + the agent loop. Stateless, disposable.
-- **The hands** — a cloud sandbox where the agent runs code. Provisioned on demand, gone when done.
+- **La sesión**: un log de eventos append-only en el servidor. Es la única pieza permanente;
+  sobrevive a tu proceso, a tu notebook y a la ventana de contexto.
+- **El cerebro**: Claude y el loop del agente. Sin estado, desechable.
+- **Las manos**: un sandbox en la nube donde el agente ejecuta código. Se crea por demanda y
+  desaparece al terminar.
 
-Because the state lives in the session, any client can attach, resume, or replay a
-conversation with three API calls: `environments.create` → `agents.create` → `sessions.create`.
+Como el estado vive en la sesión, cualquier cliente puede conectarse, retomar o reproducir una
+conversación. Armar el agente son tres llamadas de API:
+`environments.create` → `agents.create` → `sessions.create`.
 
-## What it builds
+## Qué construye
 
-An **"Analista Económico Chile"**: an agent whose sandbox can only reach
-[mindicador.cl](https://mindicador.cl/api) (free public API — UF, dólar observado, UTM, IPC,
-IMACEC…), so it answers with hard data by *running Python*, and uses the built-in
-`web_search`/`web_fetch` tools for broader context (news, causes). Reports it writes to
-`/mnt/session/outputs/` are downloadable through the Files API.
+Un **"Analista Económico Chile"** que responde con datos duros *ejecutando Python* contra
+[mindicador.cl](https://mindicador.cl/api) (API pública y gratuita: UF, dólar observado, UTM,
+IPC, IMACEC…) y usa `web_search`/`web_fetch` para el contexto (noticias, causas). Los informes
+que escribe en `/mnt/session/outputs/` se descargan con la Files API.
 
-| Piece | Where | What |
+- **Modelo:** Claude Sonnet 5.5 (`claude-sonnet-5-5`).
+- **Red del ambiente:** `unrestricted`. El sandbox y las herramientas web pueden llegar a
+  cualquier host, así que no pongas secretos ni archivos privados en el sandbox. Con red
+  `limited`, `web_search` y `web_fetch` solo ven los hosts de `allowed_hosts` (está comentado en
+  `agent.py`).
+
+| Pieza | Dónde | Qué es |
 |---|---|---|
-| `agent.py` | this folder | provisioning (`provision()`) + session helpers |
-| `agent_config.json` | this folder (git-ignored) | cached agent/environment ids after first provision |
-| `Test_managed_agent_sessions.ipynb` | this folder | the lesson: consume the agent through sessions |
+| `agent.py` | esta carpeta | aprovisionamiento (`provision()`) y funciones de sesión |
+| `agent_config.json` | esta carpeta (ignorado por git) | ids del agente y del ambiente, guardados al aprovisionar |
+| `Test_managed_agent_sessions.ipynb` | esta carpeta | la lección: consumir el agente a través de sesiones |
+| `app.py` | esta carpeta | opcional: una UI web mínima para chatear con el agente |
 
-## Setup
+## Configuración
 
-You need an **`ANTHROPIC_API_KEY` with Managed Agents (beta) access** — create a `.env`
-(copy `.env.example`) here or at the class root:
+Necesitas una **`ANTHROPIC_API_KEY`** de una organización con saldo. Copia `.env.example` a
+`.env` (en esta carpeta o en la raíz de la clase) y complétala:
 
 ```
-ANTHROPIC_API_KEY=<your-api-key>
+ANTHROPIC_API_KEY=<tu-llave>
+LANGSMITH_API_KEY=<opcional, para trazas y evals>
 ```
 
-The Python deps (`anthropic`, `python-dotenv`, `ipykernel`) are part of the class uv environment:
+`agent.py` lee la llave del `.env` antes que del entorno, para que una llave antigua en tu
+terminal o en VS Code no la tape.
+
+Las dependencias (`anthropic`, `langsmith`, `python-dotenv`, `ipykernel`) están en el entorno uv
+de la clase:
 
 ```bash
 cd class_3_5_deployment
 uv sync
-```
-
-**Kernel (important).** The notebook must run on *this* env — not the shared `clases` kernel (which
-has no `anthropic`). Register it once and pick it in VS Code / Jupyter:
-
-```bash
 uv run python -m ipykernel install --user --name clase-3-5 --display-name "Python (clase 3.5)"
 ```
 
-Then in the notebook's kernel picker choose **"Python (clase 3.5)"** (or select the interpreter
-`class_3_5_deployment/.venv/bin/python`). A `ModuleNotFoundError: No module named 'anthropic'`
-means the wrong kernel is selected.
+En el selector de kernel del notebook elige **"Python (clase 3.5)"**. Un
+`ModuleNotFoundError: No module named 'anthropic'` significa que el kernel elegido es otro.
 
-## Provision (once)
+## Aprovisionar (una vez)
 
 ```bash
 uv run python leccion3_anthropic_managed_agents/agent.py
 ```
 
-Creates the sandbox environment and the agent, and caches their ids in `agent_config.json`
-(re-running reuses them). The notebook's first cell also calls `agent.provision()`, so you can skip
-this step and just run the notebook. Everything else — creating sessions, streaming events, resuming,
-downloading reports — happens in the notebook (run it from **this folder**, so `import agent` resolves):
+Crea el ambiente (sandbox) y el agente, y guarda sus ids en `agent_config.json`. Al volver a
+correrlo reutiliza esos ids, salvo que el archivo venga de otra configuración (otro modelo u otra
+red) o que el agente no exista con tu llave actual: en esos casos aprovisiona uno nuevo. La
+primera celda del notebook también llama a `agent.provision()`, así que este paso es opcional.
+
+Todo lo demás (crear sesiones, ver los eventos, retomar, descargar informes) pasa en el
+notebook. Córrelo desde **esta carpeta**, para que `import agent` funcione:
 
 ```bash
 uv run --with jupyterlab jupyter lab leccion3_anthropic_managed_agents/Test_managed_agent_sessions.ipynb
 ```
 
-## Cleanup
+## Limpieza
 
-Sessions cost tokens while active; the notebook's last cell deletes the demo session
-(`delete_session`). The agent and environment definitions are free to keep around.
+Las sesiones consumen tokens mientras trabajan; la celda de limpieza del notebook borra la
+sesión de demo (`delete_session`). Mantener el agente y el ambiente no cuesta nada.
 
-## References
+## Referencias
 
-- Workshop this lesson is based on: [anthropics/cwc-workshops](https://github.com/anthropics/cwc-workshops)
-  (`ship-your-first-managed-agent` for the Python patterns, `research-desk` for the full
-  multi-agent research desk).
-- Slide content for the deck: [`SLIDES.md`](SLIDES.md).
+- Workshop en que se basa la lección: [anthropics/cwc-workshops](https://github.com/anthropics/cwc-workshops)
+  (`ship-your-first-managed-agent` para los patrones en Python y `research-desk` para el
+  escritorio de research multiagente completo).
+- Contenido de las láminas: [`SLIDES.md`](SLIDES.md).

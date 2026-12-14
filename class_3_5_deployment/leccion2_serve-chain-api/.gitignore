@@ -9,7 +9,7 @@ __pycache__/
 .venv/
 
 # Tooling caches
-.poetry-cache/
+.uv-cache/
 
 # OS
 .DS_Store

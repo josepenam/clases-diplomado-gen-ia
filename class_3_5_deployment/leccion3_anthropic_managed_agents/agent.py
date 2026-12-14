@@ -10,12 +10,13 @@ agent: the platform runs the agent loop (the "brain") and a cloud sandbox (the
 
 This module provisions the agent once (ids cached in `agent_config.json`) and
 exposes the small session helpers the class notebook uses:
-`Test_managed_agent_sessions.ipynb` at the class root.
+`Test_managed_agent_sessions.ipynb`, in this same folder.
 
 Requires an ANTHROPIC_API_KEY with Managed Agents (beta) access.
 """
 import json
 import os
+import time
 from pathlib import Path
 
 import anthropic
@@ -61,7 +62,7 @@ def _resolve_api_key() -> str | None:
 
 client = anthropic.Anthropic(api_key=_resolve_api_key())
 
-MODEL = "claude-sonnet-5"  # the workshop used Opus; Sonnet is plenty (and cheaper) for class
+MODEL = "claude-sonnet-5-5"  # the workshop used Opus; Sonnet is plenty (and cheaper) for class
 MANAGED_AGENTS_BETA = "managed-agents-2026-04-01"  # header for session-scoped file listing/download
 CONFIG_FILE = HERE / "agent_config.json"
 OUTPUTS_DIR = HERE.parent / "outputs"
@@ -85,8 +86,9 @@ que el cliente pueda descargarlo. Responde siempre en español, conciso y con ci
 """
 
 # Built-in toolset: code execution in the sandbox, plus web_search/web_fetch for
-# broader context (the platform runs those outside the sandbox, so the
-# environment's host allowlist below does not apply to them).
+# broader context. The platform runs the two web tools on its own servers, but
+# the environment's networking still governs them: under `limited` networking
+# they only reach the hosts in `allowed_hosts` (see ENVIRONMENT_CONFIG below).
 TOOLS = [
     {
         "type": "agent_toolset_20260401",
@@ -98,14 +100,15 @@ TOOLS = [
     },
 ]
 
-# The sandbox can only reach mindicador.cl (plus package managers to pip-install).
+# `unrestricted` networking: the sandbox (and web_search/web_fetch) can reach any
+# host, which the agent needs to read the news sites behind its "why".
+# Trade-off: full egress for the code the agent runs, so never put secrets or
+# private files in this sandbox. The locked-down alternative is
+#     {"type": "limited", "allowed_hosts": ["mindicador.cl", ...], "allow_package_managers": True}
+# but then the web tools only see the hosts you list there.
 ENVIRONMENT_CONFIG = {
     "type": "cloud",
-    "networking": {
-        "type": "limited",
-        "allowed_hosts": ["mindicador.cl"],
-        "allow_package_managers": True,
-    },
+    "networking": {"type": "unrestricted"},
     "packages": {"type": "packages", "pip": ["requests", "pandas", "matplotlib"]},
 }
 
@@ -126,15 +129,30 @@ def setup_agent() -> str:
 
 
 def provision() -> dict:
-    """Create the environment + agent once; later calls reuse the cached ids."""
+    """Create the environment + agent once; later calls reuse the cached ids.
+
+    If the cached ids were created with another model or networking mode (an
+    older version of this file), provision fresh ones so the class runs on the
+    current configuration. The old agent/environment stay in your Console.
+    """
+    networking = ENVIRONMENT_CONFIG["networking"]["type"]
     if CONFIG_FILE.exists():
         cfg = json.loads(CONFIG_FILE.read_text())
-        print(f"Reusing existing agent ({CONFIG_FILE.name}): {cfg['agent_id']}")
-        return cfg
+        if cfg.get("model") == MODEL and cfg.get("networking") == networking:
+            try:
+                client.beta.agents.retrieve(cfg["agent_id"])  # still there (same org/key)?
+                print(f"Reusing existing agent ({CONFIG_FILE.name}): {cfg['agent_id']}")
+                return cfg
+            except anthropic.NotFoundError:
+                print(f"Agent {cfg['agent_id']} not found with this API key; provisioning a new one.")
+        else:
+            print(f"{CONFIG_FILE.name} is from an older configuration "
+                  f"({cfg.get('model')}, {cfg.get('networking', 'limited')}); provisioning a new agent.")
     cfg = {
         "environment_id": setup_environment(),
         "agent_id": setup_agent(),
         "model": MODEL,
+        "networking": networking,
     }
     CONFIG_FILE.write_text(json.dumps(cfg, indent=2) + "\n")
     print(f"Provisioned agent {cfg['agent_id']} + environment {cfg['environment_id']}")
@@ -197,16 +215,24 @@ def load_history(session_id: str) -> list[tuple[str, str]]:
     return hist
 
 
-def download_outputs(session_id: str, dest: Path = OUTPUTS_DIR) -> list[Path]:
+def download_outputs(session_id: str, dest: Path = OUTPUTS_DIR, wait_s: float = 20) -> list[Path]:
     """Download whatever the agent wrote to /mnt/session/outputs/.
 
     Session files are scoped with `scope_id`, which requires the managed-agents
     beta header — without it the API rejects `scope_id` as an unknown field.
+
+    Files show up in the Files API a few seconds after the session goes idle, so
+    an empty listing right after the turn is retried for up to `wait_s` seconds.
     """
     dest.mkdir(parents=True, exist_ok=True)
     saved: list[Path] = []
-    page = client.beta.files.list(scope_id=session_id, betas=[MANAGED_AGENTS_BETA])
-    for f in page.data:
+    deadline = time.monotonic() + wait_s
+    while True:
+        files = client.beta.files.list(scope_id=session_id, betas=[MANAGED_AGENTS_BETA]).data
+        if files or time.monotonic() >= deadline:
+            break
+        time.sleep(2)
+    for f in files:
         if not getattr(f, "downloadable", True):
             continue
         name = getattr(f, "filename", None) or f.id

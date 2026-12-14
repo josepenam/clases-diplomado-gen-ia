@@ -162,5 +162,5 @@ Más detalle (objetivos, actos, fuentes): [`class_5_5_estrategia/README.md`](cla
 - **Secretos.** Cada proyecto trae un `.env.example`: cópialo a `.env` y completa tus llaves
   (OpenAI, Qdrant, Anthropic, Groq según la lección). Los `.env` reales **nunca** se versionan — están en `.gitignore`.
 - **Colab-first.** Los notebooks corren directo en Google Colab (la primera celda instala lo necesario).
-  Para correrlos localmente, cada lección documenta su entorno (`uv` / `poetry`).
-- **Requisitos generales:** Docker, una cuenta de fly.io con `flyctl`, Python > 3.11, y las API keys de cada lección.
+  Para correrlos localmente, cada lección documenta su entorno `uv`.
+- **Requisitos generales:** Docker, una cuenta de fly.io con `flyctl`, uv (instala Python 3.12), y las API keys de cada lección.

@@ -36,8 +36,8 @@ Mostrar `agent.py`: `setup_environment()`, `setup_agent()`, `start_session()` so
 
 **Bullets:**
 - System prompt: "Eres el Analista Económico Chile…" — datos duros vía **mindicador.cl** (UF, dólar, UTM, IPC — API pública, sin key).
-- El sandbox solo puede alcanzar `mindicador.cl` → el agente **ejecuta Python** para consultar y analizar series.
-- `web_search` / `web_fetch` habilitados para el contexto (noticias, causas) — corren fuera del sandbox.
+- El agente **ejecuta Python** en el sandbox para consultar y analizar las series de `mindicador.cl`.
+- `web_search` / `web_fetch` habilitados para el contexto (noticias, causas). El ambiente usa red `unrestricted`: con red `limited`, estas herramientas solo ven los hosts de `allowed_hosts`.
 - Los informes se escriben en `/mnt/session/outputs/` y se descargan por la Files API.
 
 **Notas del presentador:**
@@ -51,7 +51,7 @@ Correr la demo en vivo desde el notebook: preguntar el valor de la UF (se ve el 
 - El log de eventos es *append-only*: se puede **listar, reanudar y reproducir** cualquier conversación desde cualquier cliente.
 - Sesiones de 10+ horas; la compactación de contexto es automática (el log crudo nunca se muta).
 - Demo: reiniciar el kernel del notebook → `list_sessions()` + `load_history()` → seguir la misma conversación.
-- Qué sigue: memoria compartida entre sesiones, sub-agentes, outcomes (auto-evaluación con rúbrica), deployments programados (cron).
+- Ya en beta: memoria compartida entre sesiones, multiagente, outcomes (auto-evaluación con rúbrica) y deployments programados (cron).
 
 **Notas del presentador:**
 Esta es "la gracia" de la lección: en lección 2 el estado moría con el request; acá vive en el servidor. Cerrar conectando con el research-desk del workshop de Anthropic: la misma primitiva escala a un head-of-research que despacha analistas en paralelo (map-reduce de sesiones) y publica un memo semanal con un deployment cron.

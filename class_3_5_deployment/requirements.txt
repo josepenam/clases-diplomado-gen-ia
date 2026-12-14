@@ -1,0 +1,10 @@
+# Espejo de pyproject.toml para Google Colab (pip install -r requirements.txt).
+# El entorno local se instala con uv: `uv sync` (ver README).
+anthropic==2.20.0
+langchain==1.6.0
+langchain-openai==1.8.10
+langchain-qdrant==1.2.0
+langchain-text-splitters==1.2.0
+langsmith==0.16.12
+python-dotenv==1.2.4
+qdrant-client==1.15.1

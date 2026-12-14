@@ -1,26 +1,22 @@
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
 [project]
 name = "class-3-5-deployment"
 version = "0.1.0"
-description = "Local environment for the Qdrant/LangChain notebook."
-requires-python = ">=3.10"
+description = "Entorno de los notebooks de la clase 3.5: Managed Agents (lección 3) y RAG con Qdrant (lección 4)."
+requires-python = ">=3.12,<3.13"
 dependencies = [
-  "langchain",
-  "langchain-openai",
-  "langchain-qdrant",
-  "langchain-community",
-  "langchain-text-splitters",
-  "qdrant-client",
-  "anthropic>=0.97.0",
-  "python-dotenv>=1.0.0",
-  "ipykernel>=6.29",
-  "langsmith>=0.9.5",
+    # Lección 3 · Anthropic Managed Agents (+ tracing/evals con LangSmith)
+    "anthropic==2.20.0",
+    "langsmith==0.16.12",
+    # Lección 4 · RAG sobre Qdrant Cloud
+    "langchain==1.6.0",
+    "langchain-openai==1.8.10",
+    "langchain-qdrant==1.2.0",
+    "langchain-text-splitters==1.2.0",
+    "qdrant-client==1.15.1",  # tope que exige langchain-qdrant 1.2 (<1.16)
+    # Comunes
+    "python-dotenv==1.2.4",
+    "ipykernel==7.4.0",
 ]
 
 [tool.uv]
-
-[tool.hatch.build.targets.wheel]
-packages = ["class_3_5_deployment"]
+package = false
