@@ -1,79 +1,90 @@
 # serve-chain-api
 
-A minimal example of **serving a simple LangChain chain as an HTTP API** and deploying it.
+Un ejemplo mínimo de cómo **servir una cadena simple de LangChain como API HTTP** y desplegarla.
 
-It takes the kind of chain you'd normally run inside a notebook and puts it behind a real
-web endpoint with **FastAPI**, so any client (a browser, `curl`, another app) can call it.
-For stateful **agents**, the modern path is [LangGraph](https://langchain-ai.github.io/langgraph/)
-(`langgraph dev`) — but the FastAPI pattern here is the durable, transferable skill.
+Toma el tipo de cadena que normalmente corre dentro de un notebook y la pone detrás de un
+endpoint web real con **FastAPI**, para que cualquier cliente (un navegador, `curl`, otra app)
+pueda llamarla. Para **agentes** con estado, el camino actual es
+[LangGraph](https://langchain-ai.github.io/langgraph/) (`langgraph dev`); el patrón de FastAPI de
+este ejemplo sirve para cualquier modelo que quieras poner detrás de HTTP.
 
-## What it does
+## Qué hace
 
-`app/server.py` builds an LCEL chain (`prompt | llm`) and exposes it via FastAPI:
+`app/server.py` arma una cadena LCEL (`prompt | llm`) y la expone con FastAPI:
 
-| Route | Method | Purpose |
+| Ruta | Método | Para qué |
 |---|---|---|
 | `/` | GET | Health check |
-| `/summarize` | POST | Summarize text sent in the JSON body |
-| `/summarize/stream` | POST | Stream the summary token-by-token (SSE) |
-| `/docs` | GET | Interactive Swagger UI — the "playground" |
+| `/summarize` | POST | Resume el texto que llega en el body JSON |
+| `/summarize/stream` | POST | Transmite el resumen token a token (SSE) |
+| `/docs` | GET | Swagger UI interactivo: el "playground" |
 
-## Setup
+## Configuración
 
-Set your environment variable — create a `.env` file (copy `.env.example`):
+Crea un `.env` (copia `.env.example`) con tu llave:
 
 ```
-OPENAI_API_KEY=<your-api-key>
+OPENAI_API_KEY=<tu-llave>
 ```
 
-## Run locally
+## Correr en local
+
+Esta carpeta tiene su propio entorno uv (`pyproject.toml` + `uv.lock`, Python 3.12):
 
 ```bash
-poetry install
-poetry run uvicorn app.server:app --reload --port 8000
+uv sync
+uv run uvicorn app.server:app --reload --port 8000
 ```
 
-Then open the interactive docs at **http://localhost:8000/docs** and try `POST /summarize`,
-or from the terminal:
+Abre **http://localhost:8000/docs** y prueba `POST /summarize`, o desde la terminal:
 
 ```bash
 curl -X POST http://localhost:8000/summarize \
   -H "Content-Type: application/json" \
-  -d '{"text": "Long text to summarize here..."}'
+  -d '{"text": "Texto largo para resumir..."}'
 ```
 
-## Run in Docker
+## Correr en Docker
 
 ```bash
-# Build
 docker build . -t serve-chain-api
-
-# Run (inject your key via --env-file)
 docker run --env-file .env -p 8080:8080 serve-chain-api
 ```
 
-Then open **http://localhost:8080/docs**.
+Abre **http://localhost:8080/docs**. El `Dockerfile` copia el binario de uv e instala las
+dependencias con `uv sync --locked`, desde el mismo `uv.lock` que usas en local.
 
-## Deploy on fly.io
+## Desplegar en fly.io
 
-There is deliberately **no `fly.toml` in this repo** — `fly launch` generates yours:
+El `fly.toml` del repo es el de la app del profesor (`serve-chain-api-diplomado`). Los nombres de
+app son globales en fly.io, así que crea la tuya copiando esa configuración:
 
 ```bash
-fly launch            # pick a UNIQUE app name (e.g. serve-chain-api-<tu-nombre>); creates fly.toml
-fly secrets set OPENAI_API_KEY=<your-api-key>   # or: flyctl secrets import < .env
+fly auth login
+fly launch --copy-config --name serve-chain-api-<tu-nombre> --ha=false --no-deploy
+fly secrets set OPENAI_API_KEY=<tu-llave>      # o: fly secrets import < .env
 fly deploy
 ```
 
-App names are global on fly.io, so everyone in the class needs their own. The generated
-`fly.toml` is your app's config (region, `internal_port = 8080` to match the Dockerfile,
-auto start/stop) — commit it if you want CI deploys.
+`fly launch` reescribe `fly.toml` con el nombre de tu app; la configuración se mantiene:
+región `gru` (São Paulo), `internal_port = 8080` (el puerto del `Dockerfile`) y máquinas que se
+apagan sin tráfico (`auto_stop_machines = 'stop'`, `min_machines_running = 0`). Por eso la
+primera llamada después de un rato tarda unos segundos. Tu API queda en
+`https://serve-chain-api-<tu-nombre>.fly.dev/docs`.
 
-The included `.github/workflows/fly-deploy.yml` redeploys automatically on push to `main`
-(requires a `FLY_API_TOKEN` repo secret **and** your committed `fly.toml`).
+fly.io pide una tarjeta registrada: sin tarjeta, el plan gratuito detiene las máquinas a los
+pocos minutos.
 
-## Consume it from a notebook
+### CI con GitHub Actions
 
-`Test_remote_langchain_client.ipynb` (in this folder) calls the deployed API from code with plain
-`requests` — no LangChain needed client-side: **Método 1** a normal `POST /summarize`, **Método 2**
-the streaming `POST /summarize/stream` (SSE). It defaults to the deployed fly.io URL (with a commented
-`localhost:8000` option) and notes the fly cold-start on the first call.
+`.github/workflows/fly-deploy.yml` redespliega en cada push a `main`. GitHub solo lee workflows en
+la raíz del repositorio, así que úsalo cuando esta carpeta sea la raíz de tu propio repo. Necesita
+tu `fly.toml` commiteado y un secreto `FLY_API_TOKEN` en el repo (créalo con
+`fly tokens create deploy`).
+
+## Consumirla desde un notebook
+
+`Test_remote_langchain_client.ipynb` (en esta carpeta) llama a la API desplegada con `requests`,
+sin LangChain del lado del cliente: **método 1**, un `POST /summarize` normal; **método 2**, el
+streaming de `POST /summarize/stream` (SSE). Apunta a la app del profesor, con la opción
+`localhost:8000` comentada, y avisa del arranque en frío de fly en la primera llamada.

@@ -1,21 +1,17 @@
-[tool.poetry]
+[project]
 name = "serve-chain-api"
-version = "2.0.0"
-description = "Serve a simple LangChain (LCEL) summarization chain as an API with FastAPI."
-authors = ["Jose Manuel Peña <jmpena@aaisa.net>"]
+version = "2.1.0"
+description = "Sirve una cadena simple de LangChain (LCEL) de resumen como API con FastAPI."
 readme = "README.md"
-packages = [
-    { include = "app" },
+authors = [{ name = "Jose Manuel Peña", email = "jmpena@aaisa.net" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.168.0",
+    "uvicorn[standard]==0.57.0",
+    "langchain-core==1.9.4",
+    "langchain-openai==1.8.10",
+    "python-dotenv==1.2.4",
 ]
 
-[tool.poetry.dependencies]
-python = ">=3.11,<3.14"
-fastapi = ">=0.115"
-uvicorn = { extras = ["standard"], version = ">=0.30" }
-langchain-core = ">=1.1"
-langchain-openai = ">=1.1"
-python-dotenv = ">=1.0"
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false

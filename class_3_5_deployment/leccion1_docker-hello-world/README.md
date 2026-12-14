@@ -1,42 +1,30 @@
 # docker-python-helloworld
-A Python dockerized hello world app
-This repo aims at showing how simple it can be to build a Docker container running a Python (very simple) app.
-Once you understand how this simple example works, it's easy to apply it to bigger apps.
 
-### Steps to run directly the python code
-It's highly recommended to install the (empty) dependencies in a virtual environment.
+Un "hola mundo" de Python dentro de Docker. Muestra lo simple que es construir un contenedor
+que corre una app de Python mínima; con este ciclo claro, se aplica igual a apps más grandes
+(la lección 2).
 
-- Creating the virtual environment: 
-```bash
-virtualenv venv
-```
+## Correr el código directo
 
-- Activating the virtual environment:
-```bash
-source venv/bin/activate
-```
-- Installing dependencies:
-```bash
-pip install -r requirements.txt
-```
+No tiene dependencias (`requirements.txt` está vacío a propósito), así que basta Python 3.12:
 
-- Running the code:
 ```bash
 python main.py
 ```
 
+## Correr el código dentro de un contenedor
 
-### Steps to run the python code within a Docker container
+Construir la imagen:
 
-- Build the image:
 ```bash
-docker build . -t docker-python-helloworld:latest
+docker build . -t hello-docker
 ```
 
-- Run the container:
+Correr el contenedor:
+
 ```bash
-docker run docker-python-helloworld:latest 
+docker run hello-docker        # → "Hello Docker world! This is a test"
 ```
 
-
-
+El `Dockerfile` parte de `python:3.12-slim`, instala `requirements.txt` con pip, copia
+`main.py` y lo define como punto de entrada.

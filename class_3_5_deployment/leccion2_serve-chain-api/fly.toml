@@ -1,9 +1,8 @@
-# fly.toml app configuration file generated for leccion2-serve-chain-api on 2026-07-08T20:27:13-04:00
-#
-# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
-#
+# Configuración de fly.io para la app del profesor (serve-chain-api-diplomado).
+# Para tu propia app: fly launch --copy-config --name <tu-nombre> (ver README).
+# Referencia: https://fly.io/docs/reference/configuration/
 
-app = 'leccion2-serve-chain-api'
+app = 'serve-chain-api-diplomado'
 primary_region = 'gru'
 
 [build]
