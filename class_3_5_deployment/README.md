@@ -6,7 +6,7 @@ Esta clase enseña a sacar un prototipo de GenAI del notebook y **ponerlo en pro
 API**: se containeriza con Docker, se sirve una cadena de LangChain sobre HTTP con FastAPI y se
 despliega en la nube (fly.io) con CI. Después se contrasta con un agente hospedado por Anthropic
 (Claude Managed Agents) y se cierra con una tarea de tres semanas: extender la API servida a un
-sistema RAG sobre una base de datos vectorial (Qdrant).
+sistema RAG sobre una base de datos vectorial administrada (Qdrant Cloud o Pinecone).
 
 ---
 
@@ -26,8 +26,8 @@ Al terminar la clase, el estudiante puede:
 7. Construir un agente en una **plataforma administrada** (Claude Managed Agents), con ejecución
    de código en sandbox, búsqueda web y **sesiones** durables en el servidor, y compararlo con
    hospedarlo uno mismo.
-8. (Tarea) Armar un pipeline RAG de producción: chunking → embeddings → **Qdrant Cloud** →
-   recuperación, servido desde la API de la lección 2.
+8. (Tarea) Armar un pipeline RAG de producción: chunking → embeddings → **Qdrant Cloud** o
+   **Pinecone** → recuperación, servido desde la API de la lección 2.
 
 ## Requisitos
 
@@ -37,8 +37,9 @@ Al terminar la clase, el estudiante puede:
 - Cuenta en **fly.io** con tarjeta registrada y `flyctl` instalado (`brew install flyctl`). Sin
   tarjeta, el plan gratuito detiene las máquinas a los pocos minutos.
 - Cuenta de **GitHub** (para clonar el repo y, si quieres, para el CI).
-- API keys: **OpenAI** (lecciones 2 y 4), **Anthropic** con saldo en la organización (lección 3),
-  **Qdrant Cloud** (tarea) y, opcional, **LangSmith** (trazas y evals de la lección 3).
+- API keys: **OpenAI** (lecciones 2, 4 y 5), **Anthropic** con saldo en la organización (lección 3),
+  **Qdrant Cloud** o **Pinecone** (tarea) y, opcional, **LangSmith** (trazas y evals de la lección 3).
+  Qdrant Cloud pide un medio de pago incluso para el cluster gratuito; el plan Starter de Pinecone no.
 
 ---
 
@@ -58,7 +59,10 @@ class_3_5_deployment/
 ├── leccion4_intro_qdrant/             LECCIÓN 4 (tarea) · RAG de producción sobre Qdrant Cloud
 │   ├── intro_qdrant.ipynb                   cargar y consultar una colección en Qdrant Cloud
 │   └── trump_speech.txt                     corpus de ejemplo
-├── pyproject.toml · uv.lock           entorno uv de los notebooks (lecciones 3 y 4)
+├── leccion5_intro_pinecone/           LECCIÓN 5 (tarea) · el mismo RAG sobre Pinecone, sin tarjeta
+│   ├── intro_pinecone.ipynb                 crear, cargar y consultar un índice en Pinecone
+│   └── trump_speech.txt                     el mismo corpus de la lección 4
+├── pyproject.toml · uv.lock           entorno uv de los notebooks (lecciones 3, 4 y 5)
 ├── requirements.txt                   espejo de ese entorno para Google Colab
 └── .env.example                       plantilla de las llaves (copiar a .env)
 ```
@@ -71,7 +75,7 @@ Todo se instala con **uv**, con versiones fijas (`==`) y Python 3.12. Hay dos en
 
 | Entorno | Dónde | Para qué |
 |---|---|---|
-| Clase | `class_3_5_deployment/` (`pyproject.toml` + `uv.lock`) | notebooks de las lecciones 3 y 4: `anthropic`, `langsmith`, LangChain, `langchain-qdrant`, `qdrant-client` |
+| Clase | `class_3_5_deployment/` (`pyproject.toml` + `uv.lock`) | notebooks de las lecciones 3, 4 y 5: `anthropic`, `langsmith`, LangChain, `langchain-qdrant`, `qdrant-client`, `langchain-pinecone`, `pinecone` |
 | App servida | `leccion2_serve-chain-api/` (`pyproject.toml` + `uv.lock` propios) | la API de FastAPI; es lo que va dentro de la imagen de Docker y a fly.io |
 
 La app servida tiene su propio entorno porque se despliega sola: su imagen lleva solo lo que
@@ -186,6 +190,21 @@ Es la semilla de la tarea de tres semanas, que la lleva a la API de la lección 
   cp .env.example .env            # QDRANT_API_KEY, QDRANT_URL, OPENAI_API_KEY
   uv sync
   uv run --with jupyterlab jupyter lab leccion4_intro_qdrant/intro_qdrant.ipynb
+  ```
+
+## Lección 5 (tarea) — `leccion5_intro_pinecone/`
+
+El mismo ejemplo de la lección 4 con **Pinecone**, para quien no quiera registrar una tarjeta en
+Qdrant Cloud. El notebook crea el índice desde el código (dimensión 3072, métrica coseno, AWS
+`us-east-1`), carga los mismos chunks, espera a que los vectores aparezcan (Pinecone tiene
+consistencia eventual) y hace la misma consulta. Solo necesita `PINECONE_API_KEY` y `OPENAI_API_KEY`.
+
+- **Colab:** agrega las dos llaves como secretos y corre de arriba a abajo.
+- **Local:**
+  ```bash
+  cp leccion5_intro_pinecone/.env.example leccion5_intro_pinecone/.env   # PINECONE_API_KEY, OPENAI_API_KEY
+  uv sync
+  uv run --with jupyterlab jupyter lab leccion5_intro_pinecone/intro_pinecone.ipynb
   ```
 
 ## Notebooks cliente

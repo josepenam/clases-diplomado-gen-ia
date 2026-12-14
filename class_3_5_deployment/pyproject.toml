@@ -1,7 +1,7 @@
 [project]
 name = "class-3-5-deployment"
 version = "0.1.0"
-description = "Entorno de los notebooks de la clase 3.5: Managed Agents (lección 3) y RAG con Qdrant (lección 4)."
+description = "Entorno de los notebooks de la clase 3.5: Managed Agents (lección 3), RAG con Qdrant (lección 4) y RAG con Pinecone (lección 5)."
 requires-python = ">=3.12,<3.13"
 dependencies = [
     # Lección 3 · Anthropic Managed Agents (+ tracing/evals con LangSmith)
@@ -13,6 +13,9 @@ dependencies = [
     "langchain-qdrant==1.2.0",
     "langchain-text-splitters==1.2.0",
     "qdrant-client==1.15.1",  # tope que exige langchain-qdrant 1.2 (<1.16)
+    # Lección 5 · RAG sobre Pinecone (plan Starter gratis, sin tarjeta)
+    "langchain-pinecone==0.2.13",
+    "pinecone==7.3.0",  # tope que exige langchain-pinecone 0.2.13 (<8)
     # Comunes
     "python-dotenv==1.2.4",
     "ipykernel==7.4.0",

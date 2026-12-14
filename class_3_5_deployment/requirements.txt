@@ -3,8 +3,10 @@
 anthropic==2.20.0
 langchain==1.6.0
 langchain-openai==1.8.10
+langchain-pinecone==0.2.13
 langchain-qdrant==1.2.0
 langchain-text-splitters==1.2.0
 langsmith==0.16.12
+pinecone==7.3.0
 python-dotenv==1.2.4
 qdrant-client==1.15.1
