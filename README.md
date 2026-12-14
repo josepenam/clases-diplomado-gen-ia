@@ -21,7 +21,7 @@ Cada clase es autocontenida: su propio `README`, su entorno y sus lecciones paso
 
 ## Clase 3.5 — Deployment
 
-De un modelo dentro de un notebook a un **servicio desplegado**, en cuatro lecciones. Se
+De un modelo dentro de un notebook a un **servicio desplegado**, en cinco lecciones. Se
 containeriza con Docker, se sirve una cadena de LangChain sobre HTTP con FastAPI, se despliega
 en la nube (fly.io) con CI, y se cierra con RAG sobre una base de datos vectorial.
 
@@ -29,6 +29,7 @@ en la nube (fly.io) con CI, y se cierra con RAG sobre una base de datos vectoria
 2. **[Lección 2 · Servir una cadena como API](class_3_5_deployment/leccion2_serve-chain-api/)** — FastAPI expone la cadena `prompt | llm`; Docker; deploy en **fly.io** vía el CLI, con GitHub Actions. Incluye un notebook cliente (HTTP + streaming).
 3. **[Lección 3 · Anthropic Managed Agents](class_3_5_deployment/leccion3_anthropic_managed_agents/)** — un agente **hospedado por Anthropic** (Claude): cerebro / manos / sesión desacoplados. Se implementa un "Analista Económico Chile" (ejecuta código contra mindicador.cl + web search) y se consume a través de *sessions* durables.
 4. **[Lección 4 · RAG en producción (tarea)](class_3_5_deployment/leccion4_intro_qdrant/)** — chunking → embeddings (OpenAI) → **Qdrant Cloud** → búsqueda por similitud. Semilla de la tarea final.
+5. **[Lección 5 · El mismo RAG en Pinecone (tarea)](class_3_5_deployment/leccion5_intro_pinecone/)** — el ejemplo de la lección 4 sobre **Pinecone**, cuyo plan gratis no pide tarjeta. El índice se crea desde el código.
 
 **Diapositivas:** [`deck_3_5_deployment.pptx`](class_3_5_deployment/deck/deck_3_5_deployment.pptx) · **brief de la tarea:** [`Tarea_RAG.pptx`](class_3_5_deployment/deck/Tarea_RAG.pptx)
 
@@ -160,7 +161,7 @@ Más detalle (objetivos, actos, fuentes): [`class_5_5_estrategia/README.md`](cla
 ## Cómo usar este repo
 
 - **Secretos.** Cada proyecto trae un `.env.example`: cópialo a `.env` y completa tus llaves
-  (OpenAI, Qdrant, Anthropic, Groq según la lección). Los `.env` reales **nunca** se versionan — están en `.gitignore`.
+  (OpenAI, Qdrant, Pinecone, Anthropic, Groq según la lección). Los `.env` reales **nunca** se versionan — están en `.gitignore`.
 - **Colab-first.** Los notebooks corren directo en Google Colab (la primera celda instala lo necesario).
   Para correrlos localmente, cada lección documenta su entorno `uv`.
 - **Requisitos generales:** Docker, una cuenta de fly.io con `flyctl`, uv (instala Python 3.12), y las API keys de cada lección.
