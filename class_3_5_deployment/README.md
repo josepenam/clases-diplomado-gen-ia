@@ -140,6 +140,9 @@ fly auth login
 fly launch --copy-config --name serve-chain-api-<tu-nombre> --ha=false --no-deploy
 fly secrets set OPENAI_API_KEY=<tu-llave>      # o: fly secrets import < .env
 fly deploy
+fly ips list                                   # si sale vacío, asigna las IPs públicas:
+fly ips allocate-v6
+fly ips allocate-v4 --shared                   # la compartida es gratis; la dedicada se cobra
 # → https://serve-chain-api-<tu-nombre>.fly.dev/docs
 ```
 
@@ -147,6 +150,13 @@ fly deploy
 rato sin tráfico tarda unos segundos: con `min_machines_running = 0` la máquina se apaga sola y
 "despierta" con el primer request. Los secretos se inyectan en la máquina al arrancar; nunca van
 dentro de la imagen.
+
+**Si la app no tiene URL pública.** Desde diciembre de 2026 el primer deploy de una app nueva
+puede terminar sin IPs públicas: el dashboard muestra "This app has no IP addresses" y la URL
+`.fly.dev` no responde. Revisa con `fly ips list` y, si sale vacío, asigna una IPv6 y una IPv4
+compartida con los comandos de arriba. Durante los 5 a 6 minutos siguientes cerca de la mitad de
+los requests puede fallar en el handshake TLS mientras las IPs se propagan; no es un error de la
+app.
 
 **CI con GitHub Actions.** `leccion2_serve-chain-api/.github/workflows/fly-deploy.yml` corre
 `flyctl deploy` en cada push a `main`. GitHub solo lee workflows en la raíz del repositorio, así
