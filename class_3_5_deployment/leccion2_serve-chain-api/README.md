@@ -64,6 +64,9 @@ fly auth login
 fly launch --copy-config --name serve-chain-api-<tu-nombre> --ha=false --no-deploy
 fly secrets set OPENAI_API_KEY=<tu-llave>      # o: fly secrets import < .env
 fly deploy
+fly ips list                                   # si sale vacío, asigna las IPs públicas:
+fly ips allocate-v6
+fly ips allocate-v4 --shared                   # la compartida es gratis; la dedicada se cobra
 ```
 
 `fly launch` reescribe `fly.toml` con el nombre de tu app; la configuración se mantiene:
@@ -71,6 +74,13 @@ región `gru` (São Paulo), `internal_port = 8080` (el puerto del `Dockerfile`) 
 apagan sin tráfico (`auto_stop_machines = 'stop'`, `min_machines_running = 0`). Por eso la
 primera llamada después de un rato tarda unos segundos. Tu API queda en
 `https://serve-chain-api-<tu-nombre>.fly.dev/docs`.
+
+**Si la app no tiene URL pública.** Desde diciembre de 2026 el primer deploy de una app nueva
+puede terminar sin IPs públicas: el dashboard muestra "This app has no IP addresses" y la URL
+`.fly.dev` no responde. Revisa con `fly ips list` y, si sale vacío, asigna una IPv6 y una IPv4
+compartida con los comandos de arriba. Durante los 5 a 6 minutos siguientes cerca de la mitad de
+los requests puede fallar en el handshake TLS mientras las IPs se propagan; no es un error de la
+app.
 
 fly.io pide una tarjeta registrada: sin tarjeta, el plan gratuito detiene las máquinas a los
 pocos minutos.
