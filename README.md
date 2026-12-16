@@ -43,9 +43,9 @@ Cerrar el salto a producción por el lado de la **calidad**: cómo **evaluar** u
 de forma sistemática y cómo **versionar** los artefactos que lo gobiernan (prompts y skills). Tres
 lecciones, cada una autocontenida y ejecutable por separado (entorno `uv` propio).
 
-1. **[Lección 1 · Evaluación con LangSmith](class_3_6_production/leccion1_evaluacion_langsmith/)** — dataset → evaluadores (LLM-as-judge y de referencia) → métrica compuesta `safety_alignment_score` → comparación `gpt-4o-mini` vs `gpt-5-mini`.
-2. **[Lección 2 · Versionamiento de prompts](class_3_6_production/leccion2_versionamiento_prompts/)** — el Prompt Hub de LangSmith: descargar prompts, fijar una versión y comparar salidas al reejecutar la cadena.
-3. **[Lección 3 · Versionamiento de skills](class_3_6_production/leccion3_versionamiento_skills/)** — skills, standards y commands versionados con **Packmind** y consumidos por un agente LangChain con *progressive disclosure* (context engineering).
+1. **[Lección 1 · Evaluación con LangSmith](class_3_6_production/leccion1_evaluacion_langsmith/)** — dataset → evaluadores (de código y LLM-as-judge, con y sin referencia) → métrica compuesta `calidad_tutor` → comparación `gpt-5.4-nano` vs `gpt-5.4-mini` → evaluación de un agente (resultado, trayectoria y eficiencia).
+2. **[Lección 2 · Versionamiento de prompts](class_3_6_production/leccion2_versionamiento_prompts/)** — el Prompt Hub de LangSmith: descargar prompts, crear commits (interfaz o `push_prompt`), fijar una versión y comparar salidas al reejecutar la cadena.
+3. **[Lección 3 · Versionamiento de skills](class_3_6_production/leccion3_versionamiento_skills/)** — skills, standards y commands versionados con **Packmind** y consumidos por un agente LangChain con *progressive disclosure* (context engineering); el Context Hub de LangSmith como alternativa simplificada.
 
 **Diapositivas:** [`deck_3_6_production.pptx`](class_3_6_production/deck/deck_3_6_production.pptx)
 
