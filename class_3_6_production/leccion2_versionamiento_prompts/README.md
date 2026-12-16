@@ -11,8 +11,8 @@ artefactos versionados en lugar de strings incrustados en el código.
 | Caso | Detalle |
 |---|---|
 | Prompt público | `client.pull_prompt("hardkothari/blog-generator", include_model=True)` y lo corre sobre `ai_news.txt`. |
-| Prompt propio | Descarga `profe-blog-enerator` y una versión fijada `profe-blog-enerator:25fb38a3`. |
-| Cadena | Alimenta el prompt a `ChatOpenAI('gpt-5-mini')` y compara salidas entre versiones. |
+| Prompt propio | Dos opciones para crearlo: **A)** fork y edición en la interfaz, o **B)** `push_prompt` desde el notebook, que crea `blog-generator-clase` en tu workspace con dos commits. Luego descarga el último commit y uno fijado por hash. |
+| Cadena | Alimenta el prompt a `ChatOpenAI('gpt-5.4-mini')` y compara salidas entre versiones. |
 
 ## Requisitos
 - Python 3.12 y [uv](https://github.com/astral-sh/uv).
