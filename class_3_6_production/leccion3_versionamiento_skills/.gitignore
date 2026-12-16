@@ -20,3 +20,6 @@ packmind.json
 
 # OS
 .DS_Store
+
+# Consumidor del Context Hub de LangSmith (creado por el notebook)
+hub_workdir/
