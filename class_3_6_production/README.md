@@ -17,11 +17,12 @@ Al terminar la clase, un estudiante puede:
 1. Explicar por qué un prototipo que "responde bien" no basta: la evaluación es lo que hace
    mantenible y confiable un sistema de LLMs en producción.
 2. Construir un **dataset de evaluación** y subirlo a LangSmith (evitando duplicados).
-3. Definir **evaluadores** LLM-as-judge y de referencia, y combinarlos en una **métrica
-   compuesta** ponderada (`safety_alignment_score`).
-4. **Comparar modelos** (`gpt-4o-mini` vs `gpt-5-mini`) sobre el mismo dataset con experimentos.
-5. Tratar los **prompts como artefactos versionados** con el Prompt Hub: descargarlos, fijar
-   una versión y reejecutarlos en una cadena.
+3. Definir **evaluadores** de código y LLM-as-judge, con y sin referencia, y combinarlos en una **métrica
+   compuesta** ponderada (`calidad_tutor`).
+4. **Comparar modelos** (`gpt-5.4-nano` vs `gpt-5.4-mini`) sobre el mismo dataset con experimentos,
+   y **evaluar un agente** por resultado, trayectoria y eficiencia.
+5. Tratar los **prompts como artefactos versionados** con el Prompt Hub: descargarlos, crear
+   commits con `push_prompt`, fijar una versión y reejecutarlos en una cadena.
 6. Versionar los artefactos de un agente (**skills**, **standards** y **commands**) con Packmind,
    agruparlos en un package y consumirlos desde un agente LangChain (standard siempre activo,
    skill con *progressive disclosure*), fijando la versión desplegada con `packmind-lock.json`.
@@ -61,8 +62,9 @@ Cada lección es **autocontenida**: su propio `README`, su entorno `uv` (`pyproj
 `uv.lock`), su `.env.example` y su `.gitignore`. Cada una corresponde a un tramo del deck.
 
 ### Lección 1 — `leccion1_evaluacion_langsmith/`  *(deck: "Evaluación con LangSmith")*
-Evaluación **dentro de LangSmith**: sube un dataset, define evaluadores (LLM-as-judge y de
-referencia), los combina en la métrica compuesta `safety_alignment_score` y compara dos modelos.
+Evaluación **dentro de LangSmith**: sube un dataset, define evaluadores (de código y LLM-as-judge,
+con y sin referencia), los combina en la métrica compuesta `calidad_tutor` y compara dos modelos.
+Cierra evaluando un **agente** con herramienta: resultado, trayectoria y eficiencia.
 
 ```bash
 cd leccion1_evaluacion_langsmith
@@ -73,7 +75,8 @@ uv run --with jupyterlab jupyter lab evaluacion_de_agentes.ipynb
 
 ### Lección 2 — `leccion2_versionamiento_prompts/`  *(deck: "Versionamiento de prompts")*
 Los prompts como artefactos versionados con el **Prompt Hub** de LangSmith: descarga un prompt
-público, uno propio y una **versión fijada**, y compara las salidas al reejecutar la cadena.
+público, crea uno propio (desde la interfaz o con `push_prompt`), fija una **versión** por hash
+y compara las salidas al reejecutar la cadena.
 
 ```bash
 cd leccion2_versionamiento_prompts
@@ -87,11 +90,12 @@ Los tres artefactos de un agente de código versionados con **Packmind**: **skil
 (agent-discovered), **standard** (regla siempre activa) y **command** (invocado por el usuario).
 Créalos, súbelos y versiónalos, agrúpalos en un package, despliégalos con un `packmind-lock.json`
 y consúmelos desde un **agente LangChain** (standard siempre en contexto, skill bajo demanda con
-*progressive disclosure*). Requiere **Node.js** y una cuenta gratuita de Packmind.
+*progressive disclosure*). Requiere **Node.js** y una cuenta gratuita de Packmind. Al final muestra
+el **Context Hub** de LangSmith como alternativa simplificada (`push_skill` / `pull_skill`).
 
 ```bash
 cd leccion3_versionamiento_skills
-cp .env.example .env                       # OPENAI_API_KEY + LANGSMITH_API_KEY + PACKMIND_API_KEY_V3
+cp .env.example .env                       # OPENAI_API_KEY + LANGSMITH_API_KEY + PACKMIND_API_KEY
 UV_CACHE_DIR=.uv-cache uv sync --python 3.12
 uv run --with jupyterlab jupyter lab versionamiento_de_skills.ipynb
 ```
@@ -107,7 +111,7 @@ separado sin resolver dependencias de las demás.
 |---|---|---|
 | `leccion1_evaluacion_langsmith/` | **uv** · `>=3.12,<3.13` | langchain 1.3.13 · langchain-core 1.4.9 · langchain-openai 1.3.5 · langsmith 0.9.5 · pandas |
 | `leccion2_versionamiento_prompts/` | **uv** · `>=3.12,<3.13` | langchain 1.3.13 · langchain-core 1.4.9 · langchain-openai 1.3.5 · langsmith 0.9.5 |
-| `leccion3_versionamiento_skills/` | **uv** · `>=3.12,<3.13` | langchain 1.3.13 · langchain-openai 1.3.5 · langsmith 0.9.5 · pyyaml · CLI `@packmind/cli` (npx) |
+| `leccion3_versionamiento_skills/` | **uv** · `>=3.12,<3.13` | langchain 1.3.13 · langchain-openai 1.3.5 · langsmith 0.9.5 · pyyaml · CLI `@packmind/cli@0.38.0` (npx) |
 
 Los notebooks también corren en **Google Colab** (la primera celda instala lo necesario), así
 que no hace falta reconciliar entornos para seguir la clase. Cada lección documenta el registro
@@ -121,4 +125,4 @@ se versionan. En Colab las llaves se leen desde `google.colab.userdata` con los 
 
 > Las plataformas (LangSmith, OpenAI y Packmind) corren en la nube: las llaves viajan a esos
 > servicios, no las incrustes en el notebook ni las subas al repo. La API key de Packmind
-> (`PACKMIND_API_KEY_V3`) caduca a los 90 días; regénérala en app.packmind.ai cuando expire.
+> (`PACKMIND_API_KEY`) caduca a los 90 días; regenérala en app.packmind.ai cuando expire.
